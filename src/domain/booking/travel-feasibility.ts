@@ -10,7 +10,7 @@ const FIVE_MINUTES = 5 * 60;
 /**
  * Routing engines give a free-flow driving time. In Madagascar towns real
  * trips take longer, and much longer at rush hour (local time, UTC+3).
- * ponytail: fixed factors from local experience; replace with live traffic data if a provider covers Madagascar.
+ * fixed factors from local experience; replace with live traffic data if a provider covers Madagascar.
  */
 export function trafficFactor(departure: Date): number {
   const local = new Date(departure.getTime() + 3 * 3600 * 1000);
