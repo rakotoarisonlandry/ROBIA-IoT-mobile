@@ -1,11 +1,17 @@
 import type { CatalogRepository } from '../../application/booking/ports';
 import type { Service, Shop } from '../../domain/booking/entities';
 
+// ponytail: copy of the server catalog (Robia-Back src/appointments/appointment-services.ts), used until it loads.
 const services: readonly Service[] = [
-  { id: 'orange-money', name: 'Orange Money', description: 'Récupération de compte' },
-  { id: 'orange-number', name: 'Numéro Orange', description: 'Récupération de numéro' },
-  { id: 'subscription', name: 'Abonnements', description: 'Wi-Fi, internet & forfaits' },
-  { id: 'purchase', name: 'Achats', description: 'Téléphones & accessoires' },
+  { id: 'orange-money', name: 'Orange Money', description: 'Ouverture, déblocage de compte, code secret' },
+  { id: 'orange-number', name: 'Récupération numéro / puce', description: 'Puce perdue, volée ou abîmée' },
+  { id: 'sim-new', name: 'Nouvelle puce', description: 'Achat et identification d’une puce' },
+  { id: 'esim', name: 'eSIM', description: 'Passage à l’eSIM sur un téléphone compatible' },
+  { id: 'subscription', name: 'Abonnements', description: 'Forfaits mobiles avec ou sans abonnement' },
+  { id: 'home-internet', name: 'Internet à domicile', description: 'Fibre et box internet' },
+  { id: 'purchase', name: 'Achats', description: 'Téléphones et accessoires' },
+  { id: 'bill-payment', name: 'Paiement de facture', description: 'Factures mobile et internet' },
+  { id: 'assistance', name: 'Assistance', description: 'Réclamation, problème de ligne ou de réseau' },
 ];
 const shops: readonly Shop[] = [
   { id: 'analakely', name: 'Orange Analakely', address: 'Avenue de l’Indépendance, Analakely', agent: 'M. Rakoto', queuePrefix: 'A', isDemo: true },

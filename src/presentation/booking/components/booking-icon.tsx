@@ -20,6 +20,8 @@ const icons: Record<string, string> = {
   spark: "m12 2 3 7 7 3-7 3-3 7-3-7-7-3 7-3Z",
   search: "M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-2 6 6 6",
   map: "M9 18 3 21V6l6-3 6 3 6-3v15l-6 3Zm0 0V3m6 18V6",
+  sim: "M7 2h8l4 4v16H5V2Zm2 10h6v6H9Z",
+  receipt: "M5 2h14v20l-3-2-2 2-2-2-2 2-2-2-3 2ZM9 7h6m-6 4h6m-6 4h3",
 };
 export function Icon({
   name,

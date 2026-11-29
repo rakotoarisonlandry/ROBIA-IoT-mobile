@@ -2,6 +2,7 @@ import type {
   RemoteAppointment,
   LiveEvent,
   RemoteBookingInput,
+  RemoteService,
   RemoteShop,
   RemoteSlot,
 } from "../../application/booking/remote-appointments";
@@ -171,6 +172,7 @@ export function createAppointmentsApi(
     configured: !!url,
     subscribe,
     shops: () => call<RemoteShop[]>("/shops"),
+    services: () => call<RemoteService[]>("/services"),
     slots: (shopId: string) =>
       call<RemoteSlot[]>(`/shops/${encodeURIComponent(shopId)}/slots`),
     list: () => authorized<RemoteAppointment[]>("/mine"),

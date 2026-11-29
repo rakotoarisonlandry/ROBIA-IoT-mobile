@@ -11,9 +11,15 @@ const serviceAppearance: Record<
 > = {
   "orange-money": { icon: "money", bg: "#fff0e5", color: "#e76c20" },
   "orange-number": { icon: "phone", bg: "#edf4ff", color: "#6087c4" },
+  "sim-new": { icon: "sim", bg: "#fff0e5", color: "#e76c20" },
+  esim: { icon: "spark", bg: "#edf4ff", color: "#6087c4" },
   subscription: { icon: "wifi", bg: "#f2edff", color: "#9471c9" },
+  "home-internet": { icon: "home", bg: "#f2edff", color: "#9471c9" },
   purchase: { icon: "bag", bg: "#eaf6ee", color: "#5d9975" },
+  "bill-payment": { icon: "receipt", bg: "#eaf6ee", color: "#5d9975" },
+  assistance: { icon: "help", bg: "#f0f0f3", color: "#60646c" },
 };
+const otherService = { icon: "spark", bg: "#f0f0f3", color: "#60646c" };
 const shopPhotos: Record<string, string> = {
   analakely: "photo-1441986300917-64674bd600d8",
   ankorondrano: "photo-1441984904996-e0b6ba687e04",
@@ -24,7 +30,7 @@ export function toServiceViewModel(service: Service) {
   return {
     ...service,
     sub: service.description,
-    ...serviceAppearance[service.id],
+    ...(serviceAppearance[service.id] ?? otherService),
   };
 }
 export function toShopViewModel(shop: Shop) {

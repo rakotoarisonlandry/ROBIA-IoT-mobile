@@ -323,7 +323,7 @@ export default function BookingScreen() {
                   </View>
                 </View>
                 <GuideSpot name="home-services" order={2} text="Sélectionnez le service souhaité : Orange Money, récupération de numéro, abonnement ou achat." style={s.serviceGrid}>
-                  {services.map((v, i) => (
+                  {services.map((v, i) => !model.offeredServices[i] ? null : (
                     <Animated.View key={v.name} entering={enter(i + 1)} style={[{ flexGrow: 1, flexBasis: wide ? '22%' : '46%' }]}>
                       <PressableScale
                         accessibilityRole="button"
