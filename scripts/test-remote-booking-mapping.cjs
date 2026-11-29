@@ -29,3 +29,13 @@ assert.equal(findRemoteSlot(slots, days[0].date, '09:15').id, 'b');
 assert.equal(nextOpenSlot(slots, now).id, 'a');
 assert.equal(nextOpenSlot([slots[1]], now), null);
 console.log('Remote bookings: authoritative shop IDs, valid coordinates, Madagascar time, status and real slot days — OK');
+
+// Services a shop offers come from the server; demo shops (no list) offer everything.
+const { shopOffers } = require('../src/domain/booking/entities.ts');
+const withServices = remoteShopToShop({ id: 's', name: 'S', address: null, city: null, latitude: null, longitude: null, appointmentServices: ['orange-money', 'esim'] });
+assert.deepEqual(withServices.services, ['orange-money', 'esim']);
+assert.equal(shopOffers(withServices, ['orange-money', 'esim']), true);
+assert.equal(shopOffers(withServices, ['orange-money', 'purchase']), false);
+assert.equal(shopOffers({}, ['purchase']), true);
+assert.equal(remoteAppointmentToTicket({ id: 'n', slotId: 's', customerName: 'A', serviceIds: ['home-internet'], status: 'pending', slot: { startsAt: slot.startsAt, location: { id: 's', name: 'S', address: null } } }).serviceIds[0], 'home-internet');
+console.log('Shop services: offered list and new catalog ids — OK');

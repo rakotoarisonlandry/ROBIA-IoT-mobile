@@ -1,4 +1,4 @@
-import { SERVICE_IDS, type ServiceId, type Shop, type Ticket } from '../../domain/booking/entities';
+import type { Shop, Ticket } from '../../domain/booking/entities';
 import type { RemoteAppointment, RemoteShop, RemoteSlot } from './remote-appointments';
 
 /** The backend IDs are authoritative; never match a booking to a shop by name. */
@@ -9,12 +9,13 @@ export function remoteShopToShop(shop: RemoteShop): Shop {
     ...(shop.city ? { city: shop.city } : {}),
     ...(shop.phone?.trim() ? { phone: shop.phone.trim() } : {}),
     ...(validCoordinates ? { coordinates: { latitude: shop.latitude!, longitude: shop.longitude! } } : {}),
+    ...(Array.isArray(shop.appointmentServices) ? { services: shop.appointmentServices.filter(id => typeof id === 'string') } : {}),
   };
 }
 
 export function remoteAppointmentToTicket(item: RemoteAppointment): Ticket | null {
   if (!item.slot || !item.slot.location || !Number.isFinite(Date.parse(item.slot.startsAt))) return null;
-  const serviceIds = item.serviceIds.filter((id): id is ServiceId => (SERVICE_IDS as readonly string[]).includes(id));
+  const serviceIds = item.serviceIds.filter(id => typeof id === 'string');
   return { id: item.id, reference: item.id, shopId: item.slot.location.id, serviceIds, appointmentAt: item.slot.startsAt, customerName: item.customerName, status: item.status, serviceResult: item.serviceResult, serviceMessage: item.serviceMessage };
 }
 

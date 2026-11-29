@@ -9,10 +9,11 @@ const { assessTravel } = require('../src/domain/booking/travel-feasibility.ts');
 
 const departure = new Date('2026-01-01T18:00:00Z');
 const appointment = new Date('2026-01-02T08:00:00Z');
-assert.equal(assessTravel(appointment, departure, 15 * 3600).isTight, true, 'A 15-hour trip cannot fit into 14 hours');
-assert.equal(assessTravel(appointment, departure, 13 * 3600).isTight, false, 'A 13-hour trip plus buffer fits into 14 hours');
-assert.equal(assessTravel(appointment, departure, 13 * 3600 + 45 * 60).isTight, false, 'Arrival exactly at the limit is allowed');
-assert.equal(assessTravel(appointment, departure, 13 * 3600 + 45 * 60 + 1).isTight, true, 'One second beyond the limit is tight');
+// 21:00 in Madagascar: off-peak, free-flow time x1.5, plus 10 min at the counter.
+assert.equal(assessTravel(appointment, departure, 10 * 3600).isTight, true, 'A 10-hour drive (15 h with traffic) cannot fit into 14 hours');
+assert.equal(assessTravel(appointment, departure, 9 * 3600).isTight, false, 'A 9-hour drive (13 h 30 with traffic) plus margin fits into 14 hours');
+assert.equal(assessTravel(appointment, departure, 33200).isTight, false, 'Arrival exactly at the limit is allowed');
+assert.equal(assessTravel(appointment, departure, 33201).isTight, true, 'Beyond the limit is tight');
 assert.throws(() => assessTravel(appointment, departure, NaN));
 const { APPOINTMENT_TIMES } = require('../src/domain/booking/rules.ts');
 const { createTicketPdf } = require('../src/infrastructure/pdf/ticket-pdf.ts');

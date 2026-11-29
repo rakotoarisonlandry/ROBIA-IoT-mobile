@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.robia.mobile",
-      "versionCode": 6,
+      "versionCode": 7,
       "adaptiveIcon": {
         "backgroundColor": "#ffffff",
         "foregroundImage": "./assets/images/robia-iot-logo-v1.png"

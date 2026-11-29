@@ -28,3 +28,18 @@ const { estimateDrivingTime } = require('../src/infrastructure/location/geoapify
   }
   console.log('Travel estimate: route units, invalid coordinates and unavailable responses — OK');
 })().catch(error => { console.error(error); process.exitCode = 1; });
+
+// Realistic trip window: free-flow time stretched by Antananarivo traffic, shown in minutes or hours.
+const { travelRange, formatTravelRange, formatDuration, assessTravel } = require('../src/domain/booking/travel-feasibility.ts');
+const calm = new Date('2026-12-01T08:00:00Z'); // 11:00 in Madagascar
+const rush = new Date('2026-12-01T14:00:00Z'); // 17:00 in Madagascar
+assert.equal(formatTravelRange(travelRange(9 * 60, calm)), '10 à 15 min'); // Ankorondrano → Analakely
+assert.equal(formatTravelRange(travelRange(9 * 60, rush)), '10 à 20 min');
+assert.equal(formatTravelRange(travelRange(40000, calm)), '11 h 05 à 16 h 40'); // Fianarantsoa → Mahajanga
+assert.equal(formatDuration(65 * 60), '1 h 05');
+assert.equal(formatDuration(60 * 60), '1 h');
+const tight = assessTravel(new Date(calm.getTime() + 20 * 60000), calm, 9 * 60);
+assert.equal(tight.isTight, true); // 15 min trip + 10 min margin > 20 min
+assert.equal(assessTravel(new Date(calm.getTime() + 30 * 60000), calm, 9 * 60).isTight, false);
+assert.throws(() => travelRange(-1, calm));
+console.log('Travel window: traffic factor, minutes and hours — OK');

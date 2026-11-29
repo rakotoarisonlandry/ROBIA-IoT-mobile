@@ -10,6 +10,8 @@ import { PressableScale } from '../../shared/components/pressable-scale';
 import { Text } from '../../shared/components/text';
 import { Fonts } from '../../shared/theme';
 import { Icon } from './booking-icon';
+import { shopOffers } from '../../../domain/booking/entities';
+import { formatTravelRange } from '../../../domain/booking/travel-feasibility';
 import { QR } from './ticket-qr';
 import { Button } from './booking-button';
 import { CheckRow } from './check-row';
@@ -76,6 +78,19 @@ export function BookingDialog({ model, wide }: { model: BookingWorkflow; wide: b
   }, [step]);
 
   const selectedShop = shops[shop];
+  const selectedIds = selected.map(i => services[i]?.id).filter(Boolean);
+  const missingAt = (item: { services?: readonly string[] }) => selected.filter(i => item.services && !item.services.includes(services[i]?.id)).map(i => services[i]?.name);
+  const toggleService = (i: number) => {
+    setError('');
+    const next = selected.includes(i) ? selected.filter(x => x !== i) : [...selected, i];
+    setSelected(next);
+    // Keep a shop that offers everything chosen, when there is one.
+    const ids = next.map(x => services[x]?.id).filter(Boolean);
+    if (selectedShop && !shopOffers(selectedShop, ids)) {
+      const other = bookableShops.findIndex(item => shopOffers(item, ids));
+      if (other >= 0) setShop(other);
+    }
+  };
   const currentAvailability = model.availableFor(time);
   const slotsLoading = step === 2 && !model.slotError && (!model.slotsLoaded || currentAvailability === null);
   const noSlots = step === 2 && !slotsLoading && !model.slotError && dates.length === 0;
@@ -116,6 +131,10 @@ export function BookingDialog({ model, wide }: { model: BookingWorkflow; wide: b
           label={selected.length > 1 ? `Choisir mon horaire · ${selected.length} services` : 'Choisir mon horaire'}
           onPress={() => {
             if (!selected.length) { setError('Sélectionnez au moins un service.'); return; }
+            if (!selectedShop || !shopOffers(selectedShop, selectedIds)) {
+              setError(bookableShops.some(item => shopOffers(item, selectedIds)) ? 'Choisissez une boutique qui propose ces services.' : 'Aucune boutique ne propose tous ces services ensemble. Retirez-en un, puis réservez l’autre séparément.');
+              return;
+            }
             setError('');
             setStep(2);
           }}
@@ -204,13 +223,14 @@ export function BookingDialog({ model, wide }: { model: BookingWorkflow; wide: b
               <Text style={[s.small, { marginTop: -6 }]}>Vous pouvez en choisir plusieurs.</Text>
               {services.map((v, i) => {
                 const checked = selected.includes(i);
+                if (!checked && !model.offeredServices[i]) return null;
                 return (
                   <PressableScale
                     key={v.name}
                     scaleTo={0.98}
                     accessibilityRole="checkbox"
                     accessibilityState={{ checked }}
-                    onPress={() => { setError(''); setSelected(checked ? selected.filter(x => x !== i) : [...selected, i]); }}
+                    onPress={() => toggleService(i)}
                     style={[s.option, checked && s.optionSelected]}
                   >
                     <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: v.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -229,21 +249,23 @@ export function BookingDialog({ model, wide }: { model: BookingWorkflow; wide: b
               <Text style={[s.label, { marginTop: 16 }]}>Votre boutique</Text>
               {bookableShops.map((v, i) => {
                 const chosen = shop === i;
+                const missing = missingAt(v);
                 return (
                   <PressableScale
                     key={v.id ?? v.name}
                     scaleTo={0.98}
                     accessibilityRole="radio"
-                    accessibilityState={{ checked: chosen }}
+                    accessibilityState={{ checked: chosen, disabled: missing.length > 0 }}
+                    disabled={missing.length > 0}
                     onPress={() => setShop(i)}
-                    style={[s.option, chosen && s.optionSelected]}
+                    style={[s.option, chosen && s.optionSelected, missing.length > 0 && { opacity: 0.5 }]}
                   >
                     <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: chosen ? orange : Brand.surface, alignItems: 'center', justifyContent: 'center' }}>
                       <Icon name="shop" size={20} color={chosen ? Brand.white : Brand.textTertiary} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text style={s.optionText}>{v.name}</Text>
-                      <Text style={s.small} numberOfLines={2}>{v.address}</Text>
+                      <Text style={s.small} numberOfLines={2}>{missing.length ? `Ne propose pas : ${missing.join(', ')}` : v.address}</Text>
                     </View>
                     <View style={[s.radio, chosen && s.radioOn]}>{chosen && <View style={s.radioDot} />}</View>
                   </PressableScale>
@@ -374,12 +396,12 @@ export function BookingDialog({ model, wide }: { model: BookingWorkflow; wide: b
                 )}
                 {model.currentTravel && model.travelAssessment ? (
                   <>
-                    <View style={{ flexDirection: 'row', gap: 20, flexWrap: 'wrap' }}>
-                      <Text style={{ fontSize: 26, fontWeight: '800', letterSpacing: -0.8 }}>
-                        {Math.ceil(model.currentTravel.seconds / 60)}<Text style={{ fontSize: 14, fontWeight: '600', color: Brand.textSecondary }}> min</Text>
+                    <View style={{ gap: 2 }}>
+                      <Text accessibilityLabel={`Trajet estimé : ${formatTravelRange(model.travelAssessment)}`} style={{ fontSize: 26, fontWeight: '800', letterSpacing: -0.8 }}>
+                        {formatTravelRange(model.travelAssessment)}
                       </Text>
-                      <Text style={{ fontSize: 26, fontWeight: '800', letterSpacing: -0.8 }}>
-                        {(model.currentTravel.meters / 1000).toFixed(1)}<Text style={{ fontSize: 14, fontWeight: '600', color: Brand.textSecondary }}> km</Text>
+                      <Text style={s.small}>
+                        {(model.currentTravel.meters / 1000).toFixed(1).replace('.', ',')} km · si vous partez maintenant, arrivée entre {model.travelAssessment.arrivalFrom.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} et {model.travelAssessment.arrivalTo.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                       </Text>
                     </View>
                     <Text style={{ color: model.travelAssessment.isTight ? '#BE554E' : '#278251', fontWeight: '700', fontSize: 14, lineHeight: 20 }}>
@@ -391,7 +413,7 @@ export function BookingDialog({ model, wide }: { model: BookingWorkflow; wide: b
                         {(model.travelAssessment.isTight ? model.travelAssessment.earliestArrival : model.travelAssessment.latestDeparture).toLocaleString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
                       </Text>
                     </Text>
-                    <Text style={[s.small, { fontSize: 12 }]}>Estimation en voiture avec 15 min de marge, sans garantie sur le trafic.</Text>
+                    <Text style={[s.small, { fontSize: 12 }]}>Estimation en voiture selon l’heure et la circulation habituelle, avec 10 min de marge pour vous présenter au guichet.</Text>
                     {model.travelAssessment.isTight && (
                       <CheckRow checked={model.riskAccepted} onToggle={model.setRiskAccepted} label="J’ai prévu mon déplacement et souhaite garder ce créneau." />
                     )}

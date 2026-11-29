@@ -8,7 +8,7 @@ import { assessTravel, TRAVEL_ESTIMATE_MAX_AGE_MS } from '../../../domain/bookin
 import { simulatedSlotAvailability } from '../../../domain/booking/slot-availability';
 import { findRemoteSlot, groupSlotsByDay } from '../../../application/booking/remote-booking-mapping';
 import type { RemoteSlot } from '../../../application/booking/remote-appointments';
-import type { Ticket } from '../../../domain/booking/entities';
+import { shopOffers, type Ticket } from '../../../domain/booking/entities';
 import { useProfile } from '../../profile/profile-provider';
 import { bookingErrorMessage } from '../models/booking-messages';
 import { useLiveEvents } from './use-live-events';
@@ -22,6 +22,8 @@ export function useBookingWorkflow() {
   const shops = useMemo(() => catalog.shops.map(toShopViewModel), [catalog]);
   // Suspended shops stay in `shops` (after the open ones) only to label past tickets.
   const bookableShops = useMemo(() => shops.filter(item => item.bookable !== false), [shops]);
+  // A service shows only if at least one open shop offers it.
+  const offeredServices = useMemo(() => services.map(service => bookableShops.some(item => shopOffers(item, [service.id]))), [services, bookableShops]);
   const localDates = useMemo(() => app.getUpcomingDays(), [app]);
   const [modal, setModal] = useState(false);
   const [step, setStep] = useState(0);
@@ -146,8 +148,11 @@ export function useBookingWorkflow() {
   const open = (service?: number, store?: number) => {
     if (!bookableShops.length) { setCatalogError('Aucune boutique ouverte aux rendez-vous pour le moment. Réessayez plus tard.'); return; }
     if (service !== undefined) setSelected([service]);
-    if (store !== undefined) { setShop(store); selectedShopId.current = shops[store]?.id ?? null; }
-    else selectedShopId.current = shops[shop]?.id ?? null;
+    // Started from a service: preselect a shop that offers it.
+    const wanted = service !== undefined && services[service] ? [services[service].id] : [];
+    const target = store ?? (shopOffers(shops[shop] ?? {}, wanted) ? shop : bookableShops.findIndex(item => shopOffers(item, wanted)));
+    if (target >= 0 && target !== shop) setShop(target);
+    selectedShopId.current = shops[target >= 0 ? target : shop]?.id ?? null;
     travelRequest.current++; travelPending.current = false; setCheckingTravel(false); setTravel(null); setTravelError(''); setAcceptedRisk(''); setAcceptedUnverified('');
     setRemoteSlots(null); setVerifiedProfile(''); setStep(profile ? 1 : 0); setError(''); setReminderMessage(''); setPdfMessage(''); setTicket(null); setModal(true);
   };
@@ -321,7 +326,7 @@ export function useBookingWorkflow() {
     catch { setCatalogError('Impossible de charger les boutiques et rendez-vous. Vérifiez votre connexion.'); }
   };
   return {
-    services, shops, bookableShops, dates, appointmentTimes, slotsLoaded: !app.appointmentsApi.configured || !!remoteDays, live,
+    services, offeredServices, shops, bookableShops, dates, appointmentTimes, slotsLoaded: !app.appointmentsApi.configured || !!remoteDays, live,
     modal, setModal, step, setStep, selected, setSelected, shop, setShop: chooseShop,
     name, cin, phone, time, setTime, day, setDay, editProfile,
     profileConfirmed: verifiedProfile === profileKey && !!profile,
