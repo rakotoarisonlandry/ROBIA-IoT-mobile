@@ -1,7 +1,7 @@
 import type { CatalogRepository } from '../../application/booking/ports';
 import type { Service, Shop } from '../../domain/booking/entities';
 
-// ponytail: copy of the server catalog (Robia-Back src/appointments/appointment-services.ts), used until it loads.
+// copy of the server catalog (Robia-Back src/appointments/appointment-services.ts), used until it loads.
 const services: readonly Service[] = [
   { id: 'orange-money', name: 'Orange Money', description: 'Ouverture, déblocage de compte, code secret' },
   { id: 'orange-number', name: 'Récupération numéro / puce', description: 'Puce perdue, volée ou abîmée' },
